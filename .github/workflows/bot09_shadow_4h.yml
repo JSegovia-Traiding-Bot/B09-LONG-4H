@@ -1,0 +1,30 @@
+name: BOT 09 LONG 4H Shadow Futuros
+
+on:
+  schedule:
+    - cron: '2 0,4,8,12,16,20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ejecutar-bot09:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests pandas numpy
+      - name: Ejecutar ciclo 4H
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python 03_BOT_GITHUB_SHADOW.py
+      - name: Guardar memoria del bot
+        run: |
+          git config user.name "B09-LONG Shadow"
+          git config user.email "bot09long@lab.local"
+          git add -A
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Actualizacion vela 4H" && git push)
