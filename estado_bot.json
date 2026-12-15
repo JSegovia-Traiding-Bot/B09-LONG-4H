@@ -1,0 +1,12 @@
+{
+  "balance": 60.0,
+  "ultimas_velas": {
+    "ETHUSDT": 1797336000000,
+    "BTCUSDT": 1797336000000,
+    "SOLUSDT": 1797336000000,
+    "BNBUSDT": 1797336000000,
+    "NEARUSDT": 1797336000000
+  },
+  "posiciones": {},
+  "historial": []
+}
