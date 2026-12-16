@@ -44,39 +44,23 @@ def ajustar_lote(sym, qty_t, precio):
 
 def descargar_futuros_4h(sym, limite=260):
     try:
-        url_b = PROTO + "/".join(["bybit.com", "v5", "market", "kline"])
-        r = requests.get(url_b, params={"category": "linear", "symbol": sym, "interval": "240", "limit": min(limite, 1000)}, timeout=15)
+        contrato = sym.replace("USDT", "_USDT")
+        url_g = PROTO + "/".join(["api.gateio.ws", "api", "v4", "futures", "usdt", "candlesticks"])
+        r = requests.get(url_g, params={"contract": contrato, "interval": "4h", "limit": min(limite, 1000)}, timeout=15)
         if r.status_code == 200:
-            lista = r.json().get("result", {}).get("list", [])
-            if lista:
-                df = pd.DataFrame(list(reversed(lista)), columns=["ot","o","h","l","c","v","to"])[["ot","o","h","l","c","v"]].iloc[:-1].reset_index(drop=True)
-                for col in ["o","h","l","c","v"]: df[col] = df[col].astype(float)
-                df["ot"] = df["ot"].astype(np.int64)
+            lista = r.json()
+            if lista and len(lista) > 50:
+                df = pd.DataFrame(lista)[["t", "o", "h", "l", "c", "v"]].iloc[:-1].reset_index(drop=True)
+                df.columns = ["ot", "o", "h", "l", "c", "v"]
+                for col in ["o", "h", "l", "c", "v"]:
+                    df[col] = df[col].astype(float)
+                df["ot"] = (df["ot"].astype(np.int64)) * 1000
                 return preparar_4h(df)
-    except Exception:
-        pass
-    try:
-        url_o = PROTO + "/".join(["okx.com", "api", "v5", "market", "candles"])
-        r = requests.get(url_o, params={"instId": sym.replace("USDT", "-USDT-SWAP"), "bar": "4H", "limit": 260}, timeout=15)
-        if r.status_code == 200:
-            lista = r.json().get("data", [])
-            if lista:
-                df = pd.DataFrame(list(reversed(lista))).iloc[:-1, :6].reset_index(drop=True)
-                df.columns = ["ot","o","h","l","c","v"]
-                for col in ["o","h","l","c","v"]: df[col] = df[col].astype(float)
-                df["ot"] = df["ot"].astype(np.int64)
-                return preparar_4h(df)
-    except Exception:
-        pass
+        else:
+            print(f"[WARN] {contrato} HTTP {r.status_code}")
+    except Exception as e:
+        print(f"[ERR] {sym}: {e}")
     return pd.DataFrame()
-
-def preparar_4h(df):
-    df["dt_vet"] = pd.to_datetime(df["ot"], unit="ms", utc=True).dt.tz_convert("Etc/GMT+4")
-    tr = np.maximum(df["h"]-df["l"], np.maximum(abs(df["h"]-df["c"].shift(1)), abs(df["l"]-df["c"].shift(1))))
-    df["atr"] = tr.ewm(alpha=1/14, adjust=False).mean()
-    df["ema200"] = df["c"].ewm(span=200, adjust=False).mean()
-    df["don_h"] = df["h"].rolling(48).max().shift(1)
-    return df.dropna().reset_index(drop=True)
 
 def ejecutar_ciclo():
     st = cargar_estado()
