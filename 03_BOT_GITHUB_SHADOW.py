@@ -63,12 +63,12 @@ def descargar_futuros_4h(sym, limite=260):
     return pd.DataFrame()
     
  def preparar_4h(df):
-    df["dt_vet"] = pd.to_datetime(df["ot"], unit="ms", utc=True).dt.tz_convert("Etc/GMT+4")
-    tr = np.maximum(df["h"] - df["l"], np.maximum(abs(df["h"] - df["c"].shift(1)), abs(df["l"] - df["c"].shift(1))))
-    df["atr"] = tr.ewm(alpha=1/14, adjust=False).mean()
-    df["ema200"] = df["c"].ewm(span=200, adjust=False).mean()
-    df["don_h"] = df["h"].rolling(48).max().shift(1)
-    return df.dropna().reset_index(drop=True)
+     df["dt_vet"] = pd.to_datetime(df["ot"], unit="ms", utc=True).dt.tz_convert("Etc/GMT+4")
+     tr = np.maximum(df["h"] - df["l"], np.maximum(abs(df["h"] - df["c"].shift(1)), abs(df["l"] - df["c"].shift(1))))
+     df["atr"] = tr.ewm(alpha=1/14, adjust=False).mean()
+     df["ema200"] = df["c"].ewm(span=200, adjust=False).mean()
+     df["don_h"] = df["h"].rolling(48).max().shift(1)
+     return df.dropna().reset_index(drop=True)
 
 def ejecutar_ciclo():
     st = cargar_estado()
